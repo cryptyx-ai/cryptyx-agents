@@ -1,6 +1,6 @@
 {
   "name": "cryptyx",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "CRYPTYX — Digital Asset Intelligence. Institutional-grade quant intelligence for digital assets: scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest your own strategies. 8 factor classes, 8 horizons (1–365 days). Only asset symbols are shared.",
   "author": {
     "name": "CRYPTYX"
