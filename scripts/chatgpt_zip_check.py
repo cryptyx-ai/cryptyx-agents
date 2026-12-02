@@ -71,7 +71,7 @@ FORBIDDEN_KEYS = {
 # free trials, discounts or promotions, and plugins do not promote upgrades (plugin guidelines
 # 1.3 and 5.1). House register: no "what followed" / "what happened next" / "past cases",
 # no "unusual" or "extreme" for a reading, the retired "sharpen your edge" hook, no raw
-# metric IDs, no model vendor names, "agent" not "assistant".
+# metric IDs, no model vendor names ("ChatGPT", the host app, is allowed), "agent" not "assistant".
 BANNED_COPY = (
     ("pricing or plan wording", re.compile(
         r"(?<![-\w])(?:free|pro|premium|pricing|priced?|subscriptions?|subscribe|upgrades?|trial|discounts?|"
@@ -83,7 +83,7 @@ BANNED_COPY = (
         r"\bassistants?\b",
         re.I,
     )),
-    ("model vendor name", re.compile(r"\b(?:Anthropic|Claude|OpenAI|ChatGPT|GPT-?\d*|Gemini|Llama|Mistral|Grok)\b")),
+    ("model vendor name", re.compile(r"\b(?:Anthropic|Claude|OpenAI|GPT-?\d*|Gemini|Llama|Mistral|Grok)\b")),
     ("raw metric ID", re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")),
 )
 
@@ -247,7 +247,25 @@ def check(zip_path: str) -> list[str]:
             errors.append(f"{target}: not a PNG")
         elif size[0] != size[1] or size[0] < 48 or size[0] > 4096:
             errors.append(f"{target}: icon must be square, 48 to 4096 px (got {size[0]}x{size[1]})")
-    onboarding = manifest.get("extensions", {}).get("com.openai", {}).get("onboardingSkill")
+    openai_ext = manifest.get("extensions", {}).get("com.openai", {})
+    # Review metadata (optional in the ZIP; if present it must be complete, because cases imported from
+    # the ZIP are read-only in the dashboard): exactly 5 positive and 3 negative cases for initial MCP review.
+    cases = openai_ext.get("review", {}).get("test_cases")
+    if cases is not None:
+        positive, negative = cases.get("positive", []), cases.get("negative", [])
+        if len(positive) != 5 or len(negative) != 3:
+            errors.append(f"{MANIFEST}: review.test_cases needs exactly 5 positive and 3 negative cases")
+        for kind, items, required in (
+            ("positive", positive, ("description", "prompt", "tools_triggered", "expected_behavior")),
+            ("negative", negative, ("description", "prompt")),
+        ):
+            for i, case in enumerate(items):
+                missing = [f for f in required if not str(case.get(f, "")).strip()]
+                if missing:
+                    errors.append(f"{MANIFEST}: review.test_cases.{kind}[{i}] missing {missing}")
+                if len(str(case.get("description", ""))) > 4000:
+                    errors.append(f"{MANIFEST}: review.test_cases.{kind}[{i}].description over 4000 characters")
+    onboarding = openai_ext.get("onboardingSkill")
     if onboarding and onboarding[2:] not in files:
         errors.append(f"{MANIFEST}: onboardingSkill {onboarding} is not in the ZIP")
 
@@ -283,7 +301,12 @@ def check(zip_path: str) -> list[str]:
                 errors.append(f"{n}: broken link {link}")
 
     # Copy rules on everything a reader or the model sees.
-    listing = json.dumps({k: manifest.get(k) for k in ("description", "keywords", "interface")}, ensure_ascii=False)
+    listing = json.dumps(
+        {k: manifest.get(k) for k in ("description", "keywords", "interface")}
+        | {"review": manifest.get("extensions", {}).get("com.openai", {}).get("review"),
+           "publication": manifest.get("extensions", {}).get("com.openai", {}).get("publication")},
+        ensure_ascii=False,
+    )
     texts = {f"{MANIFEST} (listing fields)": listing}
     texts.update({n: files[n].decode("utf-8", "replace") for n in names if n.endswith(".md")})
     for n, text in texts.items():

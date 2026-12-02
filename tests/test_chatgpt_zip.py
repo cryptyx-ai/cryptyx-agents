@@ -119,5 +119,18 @@ class ChatGPTZipTest(unittest.TestCase):
         self.assertFinding(self.mutated({"assets/logo.png": None}), "interface.logo")
 
 
+    def test_review_cases_complete(self) -> None:
+        manifest = json.loads(self.files[".codex-plugin/plugin.json"])
+        cases = manifest["extensions"]["com.openai"]["review"]["test_cases"]
+        self.assertEqual((len(cases["positive"]), len(cases["negative"])), (5, 3))
+        self.assertTrue(manifest["extensions"]["com.openai"]["publication"]["release_notes"])
+        self.assertNotIn("demo_recording_url", manifest["extensions"]["com.openai"]["review"])
+        cases["positive"].pop()
+        del cases["negative"][0]["prompt"]
+        errors = self.mutated({".codex-plugin/plugin.json": json.dumps(manifest).encode()})
+        self.assertFinding(errors, "exactly 5 positive and 3 negative")
+        self.assertFinding(errors, "negative[0] missing")
+
+
 if __name__ == "__main__":
     unittest.main()

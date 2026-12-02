@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- ChatGPT package: review metadata in `.codex-plugin/plugin.json` under `extensions.com.openai`: `review.test_cases` (5 positive with prompt, tools and expected behaviour; 3 negative with prompt and expected behaviour) and `publication.release_notes`. The dashboard marks review cases as managed by the ZIP, so they must ship in it. No demo recording URL yet, and no reviewer credentials (those go in the dashboard's secure form). Copy is a draft awaiting founder approval.
+- The ZIP check requires exactly 5 positive and 3 negative cases when cases are present, and scans them and the release note for banned copy.
+
 ## 0.7.0
 
 - New build target for the ChatGPT and Codex plugin directory: `dist/cryptyx-chatgpt-vX.Y.Z.zip` in the Codex layout (`.codex-plugin/plugin.json` with the listing `interface`, one remote MCP server in `.mcp.json`, four skills, `assets/` icons rendered from the Level mark). No hooks, scripts, secrets, test credentials or reviewer instructions; the build checks the ZIP and fails if any appear. Listing copy is a draft awaiting founder approval.

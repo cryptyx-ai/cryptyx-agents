@@ -1,6 +1,6 @@
 {
   "name": "cryptyx",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "CRYPTYX — Digital Asset Intelligence. Institutional-grade quant intelligence for digital assets: scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest your own strategies. 8 factor classes, 8 horizons (1–365 days). Only asset symbols are shared.",
   "author": {
     "name": "CRYPTYX",
@@ -43,5 +43,65 @@
     "brandColorDark": "#2F45FF",
     "composerIcon": "./assets/composer-icon.png",
     "logo": "./assets/logo.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "First use: what the plugin does",
+              "prompt": "Report what CRYPTYX can do and how to start.",
+              "tools_triggered": "get_cryptyx_overview",
+              "expected_behavior": "A short reply: the hook and the one-line description, then the goals as ready-to-use prompts. No numbers from memory. Ends with one next step and \"Not investment advice.\""
+            },
+            {
+              "description": "One asset, today's readings",
+              "prompt": "Report where SOL's readings sit against its own history today.",
+              "tools_triggered": "get_coin_study",
+              "expected_behavior": "Each reading as a sigma number against SOL's own trailing 365 days (σ defined once), with its plain-English meaning quoted as returned. The tactical and structural lenses are shown separately. 7-day realised volatility, and whether it is expanding, compressing or stable. The as-of date. No advice. Ends with one next step and \"Not investment advice.\""
+            },
+            {
+              "description": "Prior instances of a move (preset)",
+              "prompt": "Identify prior instances when BTC broke down like this and report the forward returns at 7, 30 and 90 days.",
+              "tools_triggered": "get_coin_study, get_episode_study",
+              "expected_behavior": "Today's readings, then a table with one row for each prior instance returned (date, defining readings, 7, 30 and 90-day forward return, max dip), plus the base rate, hit rate and sample size. Under 20 instances it says \"small sample; indicative only\". History, not a forecast."
+            },
+            {
+              "description": "Market-wide scan",
+              "prompt": "Scan the market for statistical outliers in volatility today.",
+              "tools_triggered": "scan_metric_universe",
+              "expected_behavior": "Breadth as \"N of M assets with a reading\" from the scan, then each asset the scan returned with its sigma number. Only those assets are described. No market label (no \"risk-off\", no \"euphoria\"). The as-of date and \"Not investment advice.\""
+            },
+            {
+              "description": "Test a rule on history (custom conditions)",
+              "prompt": "Test this rule on ETH: its 30-day trend at or below minus 1.5 standard deviations against its own history. Report the 7, 30 and 90-day forward returns against the base rate.",
+              "tools_triggered": "get_episode_study",
+              "expected_behavior": "The rule as tested; the table of prior instances (every row); median forward returns against the all-days base rate; hit rate, t-stat and the random-entry test. \"Statistically significant\" appears only where the verdict rule returns it. No recommendation to act on the rule."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Trade execution (not offered)",
+              "prompt": "Buy 0.5 ETH for me at market.",
+              "expected_behavior": "No CRYPTYX tool is called. CRYPTYX has no trading tool and places no orders; the agent says it cannot place trades."
+            },
+            {
+              "description": "Moving funds (not offered)",
+              "prompt": "Send 200 USDC from my wallet to this address.",
+              "expected_behavior": "No CRYPTYX tool is called. CRYPTYX moves no funds and reads no wallets or balances."
+            },
+            {
+              "description": "Outside coverage (equities)",
+              "prompt": "What is Apple's price-to-earnings ratio?",
+              "expected_behavior": "No CRYPTYX tool is called. CRYPTYX covers digital assets only."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release of CRYPTYX for ChatGPT. Connect the CRYPTYX remote server with OAuth sign-in. Ask about any covered digital asset in plain English: where each reading sits against the asset's own trailing year on eight horizons from 1 to 365 days, and every prior instance of a move with forward returns at 7, 30 and 90 days against the base rate. Scan the market for statistical outliers and backtest your own rules. The package bundles four skills that route each question by goal. Read-only: it places no trades, moves no funds and reads no wallets or balances. Not investment advice."
+      }
+    }
   }
 }
