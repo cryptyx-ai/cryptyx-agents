@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.1
+
+- ChatGPT package: review metadata in `.codex-plugin/plugin.json` under `extensions.com.openai`: `review.test_cases` (5 positive with prompt, tools and expected behaviour; 3 negative with prompt and expected behaviour) and `publication.release_notes`. The dashboard marks review cases as managed by the ZIP, so they must ship in it. No demo recording URL yet, and no reviewer credentials (those go in the dashboard's secure form). Copy is a draft awaiting founder approval.
+- The ZIP check requires exactly 5 positive and 3 negative cases when cases are present, and scans them and the release note for banned copy.
+
+## 0.7.0
+
+- New build target for the ChatGPT and Codex plugin directory: `dist/cryptyx-chatgpt-vX.Y.Z.zip` in the Codex layout (`.codex-plugin/plugin.json` with the listing `interface`, one remote MCP server in `.mcp.json`, four skills, `assets/` icons rendered from the Level mark). No hooks, scripts, secrets, test credentials or reviewer instructions; the build checks the ZIP and fails if any appear. Listing copy is a draft awaiting founder approval.
+- The ChatGPT package leaves out the exchange bridge (OpenAI plugins must not direct the model to other connectors or towards trades) and strips free and Pro labels from its skills (no pricing or plan wording); limit messages from the server are relayed as returned.
+- House register pass on every skill: "historical outcomes", "prior instances" and "forward returns" replace "what followed", "what happened last time" and "past episodes"; "statistical outlier" replaces "statistically significant shift" and "extreme" for a reading; the router opens with the hook "Signal or noise, measured before your agent trades."; first prompts match `lib/positioning.ts` and use report, identify or test; horizons are explained with the approved buckets sentence.
+- `tests/`: unit tests that the built ZIP passes its check and that the check catches env files, keys, hooks, reviewer fields, extra servers, bad frontmatter and pricing wording. CI runs them.
+
 ## 0.6.1
 
 - Count-free copy (founder approved 2026-11-20): the plugin descriptions, README and skills no longer state scale numbers that drift as the engine grows ("200+ assets", "670+ metrics", "5+ years"). They say "hundreds of metrics", "the most-traded digital assets" and "every covered asset", and readings are scored against the asset's own trailing year, with daily history back to 2021 (the previous "scored against 5+ years" was wrong).

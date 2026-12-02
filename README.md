@@ -59,6 +59,7 @@ The repository root is itself a plugin. `python3 scripts/build-distributions.py 
 - `cryptyx-agent-plugin-vX.Y.Z`: portable [Agent Plugins 1.0.0](https://agent-plugins.org/) package (Cursor, Hermes and other compatible clients).
 - `cryptyx-claude-vX.Y.Z`: Claude Code package (also readable by Grok Build).
 - `cryptyx-codex-vX.Y.Z`: Codex marketplace containing the portable package.
+- `cryptyx-chatgpt-vX.Y.Z` and `dist/cryptyx-chatgpt-vX.Y.Z.zip`: the ChatGPT and Codex plugin directory package (`.codex-plugin/plugin.json`, `.mcp.json`, `skills/`, `assets/`). The build runs `scripts/chatgpt_zip_check.py` on the ZIP and fails on a secret, hook, script, reviewer field, second MCP server, invalid SKILL.md frontmatter, a listing field over OpenAI's limits, or pricing and plan wording. The exchange bridge is left out of this package, and tier labels are removed from its skills. Icons: `python3 scripts/render-icons.py` re-renders them from the Level mark.
 
 Claude Code: `claude --plugin-dir "$PWD"` from the extracted Claude package, then `/mcp` to sign in.
 
