@@ -9,8 +9,12 @@ Produces, under <out>/packages/:
   cryptyx-codex-vX.Y.Z         Codex marketplace wrapping the portable package
   cryptyx-chatgpt-vX.Y.Z       ChatGPT / Codex plugin directory package (Codex layout)
 and <out>/cryptyx-chatgpt-vX.Y.Z.zip, the file uploaded to the OpenAI plugin directory, checked by
-scripts/chatgpt_zip_check.py (no secrets, valid manifest and SKILL.md frontmatter). Plus a SHA256SUMS file. Standard library only. The repository root is also an
-installable plugin (.claude-plugin/ + .mcp.json + skills/) for hosts that clone it directly.
+scripts/chatgpt_zip_check.py (no secrets, valid manifest and SKILL.md frontmatter). Plus a SHA256SUMS file. Standard library only.
+
+The repository root is also an installable plugin for hosts and catalogs that pin this repo at a commit, in two
+layouts kept byte-identical to their sources: Agent Plugins 1.0.0 (plugin.json + mcp.json + skills/; Cursor, Hermes
+Agent) and Claude Code / Grok Build (.claude-plugin/ + .mcp.json + skills/). assets/ holds the logo and the 2:1
+catalog card those listings reference.
 """
 
 from __future__ import annotations
@@ -27,7 +31,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chatgpt_zip_check  # noqa: E402
 MCP_URL = "https://mcp.cryptyx.ai/api/mcp"
-SKILLS = ("cryptyx", "cryptyx-build-setup", "cryptyx-exchange-bridge", "cryptyx-holdings", "cryptyx-investigate")
+# The exchange bridge is held out of every package from 0.8.0 (directory listings; venue naming under review).
+SKILLS = ("cryptyx", "cryptyx-build-setup", "cryptyx-holdings", "cryptyx-investigate")
 # Tools the remote MCP connector lists (Release 1, cryptyx repo src/lib/mcp/connector-set.ts).
 # A skill naming any other tool would send the agent to a call the server refuses.
 CONNECTOR_TOOLS = {
@@ -59,27 +64,44 @@ SCALE_NUMBER = (
 # "asset", not "coin", in prose (cryptyx repo positioning-drift.test.ts). The lookarounds
 # skip tool names such as get_coin_study and proper nouns such as Bitcoin or Coinbase.
 COIN_WORD = re.compile(r"(?<![A-Za-z_])coins?(?![A-Za-z_])", re.I)
+# House register (registers skill, founder rulings 2026-11-18 to 2026-12-02) on every shipped copy file, not only
+# the ChatGPT ZIP: historical outcomes / forward record, never "what followed"; a reading is named by its sigma number
+# or "statistical outlier", never "unusual" or "extreme"; the retired hook; "agent", not "assistant"; no public
+# "alpha"; no model-vendor company names (host app names such as Claude Code, Grok Build, Cursor are allowed);
+# no raw metric or signal IDs. Same raw-ID pattern as lib/raw-label-guard.ts in the cryptyx repo.
+HOUSE_REGISTER = (
+    ("house register", re.compile(
+        r"what followed|what happened next|what happened last time|past cases?|unusual|extreme|sharpen your edge|"
+        r"\bassistants?\b|\balpha\b",
+        re.I,
+    )),
+    ("model vendor name", re.compile(r"\b(?:Anthropic|OpenAI|xAI|Nous Research|GPT-?\d*|Gemini|Llama|Mistral)\b")),
+    ("raw metric ID", re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")),
+)
+# Root files that must be byte-identical to their sources (the repo root is what catalogs pin).
+ROOT_COPIES = (
+    (".claude-plugin/plugin.json", "src/plugins/claude/plugin.json"),
+    (".claude-plugin/marketplace.json", "src/plugins/claude/marketplace.json"),
+    (".mcp.json", "src/plugins/claude/mcp.json"),
+    ("plugin.json", "src/plugins/portable/plugin.json"),
+    ("mcp.json", "src/plugins/portable/mcp.json"),
+)
+LOGO = "assets/logo.svg"
+CATALOG_CARD = "assets/catalog-card.png"
 
 # ChatGPT / Codex plugin directory build (OpenAI plugin guidelines, read 2026-12-02).
-# - No exchange bridge: it points the model at other connectors' balance and trading tools, and
-#   plugins must not instruct the model to invoke another plugin or facilitate trades (6.2, 5.2).
+# - No exchange bridge (held out of every package since 0.8.0): plugins must not instruct the model to
+#   invoke another plugin or facilitate trades (6.2, 5.2).
 # - No pricing, plan or upgrade wording (1.3, 5.1): tier tags are stripped and the plan lines
 #   below are rewritten. The server's own limit messages still reach the user as returned.
 # Every rewrite must match exactly once, so a skill edit that drops one fails the build.
-CHATGPT_SKILLS = tuple(s for s in SKILLS if s != "cryptyx-exchange-bridge")
+CHATGPT_SKILLS = SKILLS
 CHATGPT_TIER_TAG = re.compile(r" ?\*\((?:free|Pro)\b[^)]*\)\*")
 CHATGPT_LIMIT_LINE = "If a tool returns a limit or access message, relay it plainly, as returned."
 CHATGPT_REWRITES = {
     "cryptyx": (
         ("Tools marked *free* work on free accounts, with daily limits; the rest need Pro.", CHATGPT_LIMIT_LINE),
         ("Tighten one condition and re-test, or wire it into a bot via REST or x402 (", "Tighten one condition and re-test ("),
-        (
-            "read them with the exchange's own tools, then `get_coin_study` on each asset ([exchange bridge](../cryptyx-exchange-bridge/SKILL.md)).",
-            "`get_coin_study` on each asset they name ([holdings](../cryptyx-holdings/SKILL.md)).",
-        ),
-    ),
-    "cryptyx-holdings": (
-        (" If the assets come from an exchange account, read them first with the [exchange bridge](../cryptyx-exchange-bridge/SKILL.md).", ""),
     ),
     "cryptyx-investigate": (
         ("Tools marked *Pro* return an upgrade message for free accounts. Relay that message plainly.", CHATGPT_LIMIT_LINE),
@@ -126,8 +148,14 @@ def check_scale_numbers() -> None:
             m = COIN_WORD.search(line)
             if m:
                 hits.append(f'{where} "asset", not "coin": "{m.group(0)}"')
+            for label, pattern in HOUSE_REGISTER:
+                if label == "raw metric ID" and path.suffix == ".json":
+                    continue  # manifest enums such as ON_INSTALL are machine values, not prose
+                m = pattern.search(line)
+                if m:
+                    hits.append(f'{where} {label}: "{m.group(0)}"')
     if hits:
-        fail("copy carries a scale number or \"coin\" (use count-free wording):\n  " + "\n  ".join(hits))
+        fail("copy carries a scale number, \"coin\" or wording the house register rules out:\n  " + "\n  ".join(hits))
 
 
 def validate_sources() -> str:
@@ -160,15 +188,28 @@ def validate_sources() -> str:
     if any(s.get("url") != MCP_URL for s in servers):
         fail(f"every MCP server must use {MCP_URL}")
 
-    # The repo root is itself an installable plugin (Grok Build / Claude Code clone it
-    # directly), so its manifests must match the source copies byte for byte.
-    for root_file, src in (
-        (".claude-plugin/plugin.json", "src/plugins/claude/plugin.json"),
-        (".claude-plugin/marketplace.json", "src/plugins/claude/marketplace.json"),
-        (".mcp.json", "src/plugins/claude/mcp.json"),
-    ):
-        if (ROOT / root_file).read_bytes() != (ROOT / src).read_bytes():
+    # Portable mcp.json: the closed Agent Plugins 1.0.0 shape, one Streamable HTTP server, no headers.
+    portable_mcp = load(ROOT / "src/plugins/portable/mcp.json")
+    mcp_schema = load(ROOT / "schemas/1.0.0/mcp.schema.json")
+    if set(portable_mcp) != set(mcp_schema["required"]) or portable_mcp["$schema"] != mcp_schema["$id"]:
+        fail("portable mcp.json must hold exactly $schema (the Agent Plugins 1.0.0 id) and mcpServers")
+    if portable_mcp["mcpServers"] != {"cryptyx": {"type": "streamable-http", "url": MCP_URL}}:
+        fail("portable mcp.json must declare one streamable-http server, cryptyx, with no headers")
+    if portable["$schema"] != load(ROOT / "schemas/1.0.0/plugin.schema.json")["$id"]:
+        fail("portable plugin.json must declare the Agent Plugins 1.0.0 schema id")
+
+    # The repo root is itself an installable plugin (Grok Build, Claude Code, Cursor and Hermes pin
+    # it at a commit), so its manifests must match the source copies byte for byte.
+    for root_file, src in ROOT_COPIES:
+        if not (ROOT / root_file).is_file() or (ROOT / root_file).read_bytes() != (ROOT / src).read_bytes():
             fail(f"{root_file} differs from {src}; copy the source file to the root")
+
+    # Listing assets: an SVG logo and a 2:1 PNG catalog card (Hermes catalog image; Cursor logo).
+    if b"<svg" not in (ROOT / LOGO).read_bytes()[:400]:
+        fail(f"{LOGO} must be an SVG")
+    card = chatgpt_zip_check.png_size((ROOT / CATALOG_CARD).read_bytes())
+    if not card or card[0] != 2 * card[1] or card[1] < 300:
+        fail(f"{CATALOG_CARD} must be a 2:1 PNG at least 600 x 300, got {card}")
 
     # Skills: expected set, valid frontmatter, local links resolve.
     found = sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir())

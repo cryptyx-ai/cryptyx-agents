@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cryptyx",
+  "version": "0.8.0",
+  "description": "Signal or noise, measured before your agent trades. Institutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest the strategies your agent runs.",
+  "author": {
+    "name": "CRYPTYX",
+    "url": "https://cryptyx.ai"
+  },
+  "homepage": "https://cryptyx.ai/docs/agents",
+  "repository": "https://github.com/cryptyx-ai/cryptyx-agents",
+  "license": "MIT",
+  "keywords": [
+    "finance",
+    "crypto",
+    "data",
+    "analytics",
+    "mcp"
+  ]
+}

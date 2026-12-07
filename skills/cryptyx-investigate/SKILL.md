@@ -29,5 +29,5 @@ To test or build an idea of their own, go to [cryptyx-build-setup](../cryptyx-bu
 ## Register
 
 - Answer the question asked, then offer one further step.
-- Plain labels in prose; metric codes only on request, in `code` formatting after the plain label.
+- Name readings by their `label` or `_display`, verbatim; never show a raw metric, signal or preset ID in prose.
 - Label interpretation as interpretation. Historical results are history, not forecasts.

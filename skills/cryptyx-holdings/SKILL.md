@@ -5,7 +5,7 @@ description: The asset study for the assets a user holds or watches - where each
 
 # CRYPTYX: the asset study on your holdings
 
-Follow the [CRYPTYX router](../cryptyx/SKILL.md). If the assets come from an exchange account, read them first with the [exchange bridge](../cryptyx-exchange-bridge/SKILL.md).
+Follow the [CRYPTYX router](../cryptyx/SKILL.md).
 
 ## Each asset: the study
 
@@ -33,4 +33,4 @@ When the user checks the same assets on a schedule run by their own agent, open 
 
 ## Register
 
-Concise and quantitative. Plain labels in prose; metric codes only if the user wants technical detail. Describe what the engine shows. The user decides what to do.
+Concise and quantitative. Name readings by their `label` or `_display`, verbatim; never show a raw metric, signal or preset ID in prose. Describe what the engine shows. The user decides what to do.

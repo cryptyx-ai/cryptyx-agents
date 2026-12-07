@@ -13,7 +13,7 @@ CRYPTYX is modular. Each layer is built from the one below, and the user can ent
 
 | Layer | What it is | Example |
 | --- | --- | --- |
-| **Readings** | Hundreds of metrics across eight factor families: trend, trend efficiency, volatility, flows, futures positioning, order book, options and correlation. Each is scored daily as a z-score against the asset's own trailing year and ranked against the market. | 60-day trend efficiency at +1.8σ |
+| **Readings** | Hundreds of metrics across eight factor families: trend, trend efficiency, volatility, flows, futures positioning, liquidity, options and correlation. Each is scored daily as a z-score against the asset's own trailing year and ranked against the market. | 60-day trend efficiency at +1.8σ |
 | **Horizons** | The same factor measured over 8 windows. Suggested buckets: tactical up to 30 days, structural 90 days to a year. They are a starting point: build on any of the 8 horizons, from 1 to 365 days. Keep horizons separate and never blend them. | Volatility over 7 days vs over 90 days |
 | **Conditions** | A threshold on a reading, or the gap between two readings (for example a short window against a long one). | Funding below −1σ |
 | **Combinations** | Two to four conditions across different factor families holding at once. Most of the engine's depth is here: one reading alone is often noise. | Trend efficiency high AND funding negative |
@@ -58,7 +58,7 @@ Each threshold, reading or horizon tried is another draw. Try enough and one wil
 
 ## Register
 
-- Plain labels in prose; metric codes only on request, in `code` after the label.
+- Name readings by their `label` or `_display`, verbatim; never show a raw metric, signal or preset ID in prose.
 - Never call a result "proven", "reliable" or an "edge". It is a historical result on one asset.
 - The user built the idea: "your condition's forward returns were…", not "CRYPTYX found…".
 - History is history, not a forecast. No advice to buy, sell, add or trim.
