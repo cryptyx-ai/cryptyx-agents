@@ -4,29 +4,33 @@
 
 Institutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest the strategies your agent runs.
 
-It is a multi-factor, multi-horizon quant engine: hundreds of metrics across eight factor classes for the most-traded digital assets, each read against the asset's own trailing year at eight standard horizons from 1 to 365 days, with daily history back to 2021. Your agent reads the intelligence; your rules decide; your exchange executes.
+It is a multi-factor, multi-horizon quant engine: hundreds of metrics across eight factor classes for the most-traded digital assets, each read as a z-score at eight standard horizons from 1 to 365 days, with daily history back to 2021. Your agent reads the intelligence; your rules decide; your exchange executes.
 
 ## Start with a goal
 
 | Goal | Ask your agent |
 | --- | --- |
-| **Accumulate** with a rule, not a hunch | "My rule: add to ETH only when it is statistically oversold against its 1-year history. Report where it stands now and the historical outcomes of prior instances." |
-| **Take profit** when the data says extended | "Report how stretched BTC is on the 90- and 180-day horizons against its own history, and the historical outcomes of prior instances at similar levels." |
-| **Trade short-term** with sharper entries and exits | "Report where ETH, SOL and HYPE stand on the 7- and 14-day horizons against their own history." |
+| **Accumulate** with a rule, not a hunch | "My rule: add to ETH only when it reads −1.5σ or lower. Report where it stands now and the historical outcomes of prior instances." |
+| **Take profit** when the data says extended | "Identify whether BTC's 90- and 180-day readings are a statistical outlier today, with forward returns against the base rate." |
+| **Trade short-term** with sharper entries and exits | "Identify whether any of the 7- and 14-day readings on ETH, SOL and HYPE is a statistical outlier today, with forward returns against the base rate." |
 | **Catch statistical outliers** | "Identify the assets with a two-sigma volatility expansion today." |
-| **Hold long-term** on the right side of the trend | "Report whether the long-term trend in BTC and ETH is intact: where each stands on the 180- and 365-day horizons against its own history." |
+| **Hold long-term** on the right side of the trend | "Report whether the long-term trend in BTC and ETH is intact: identify whether their 180- and 365-day readings are a statistical outlier today, with forward returns against the base rate." |
 | **Build and test strategies** | "Test buying BTC when its 30-day return is below −1.5σ: report forward returns at 7, 30 and 90 days against the base rate." |
+
+σ: z-score on a trailing 365-day window, per asset.
 
 Every answer ends with one next step: a recheck you can ask your own agent to schedule, or one level deeper. You own the rules; CRYPTYX evaluates the conditions and reports the historical outcomes of prior instances, with sample sizes and base rates.
 
 ## What's under the hood
 
-- **Asset intelligence:** one asset or a basket, on every horizon, vs its own history and the market, with the historical outcomes of similar readings.
+- **Asset intelligence:** Signal or noise: every factor class and horizon on one asset or a basket, ranked against the market, with the historical outcomes of similar readings.
 - **Market scan:** scan every asset CRYPTYX covers for a condition on any metric and horizon.
 - **Strategy research and backtesting:** one reading or several factors at once on the full daily history (back to 2021), every horizon vs the base rate.
 - **Statistical outliers** by factor class (volatility expansion, trend emergence, flow turns), found by scanning a metric across all assets.
 
 ## Connect
+
+**[Connect your agent](https://cryptyx.ai/c/plugin)**
 
 Remote MCP: `https://mcp.cryptyx.ai/api/mcp`. Sign in through your client's OAuth flow. The overview, asset study, episode study, coverage and data freshness are free with daily limits; scans and backtests are on Pro.
 

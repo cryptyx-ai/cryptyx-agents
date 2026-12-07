@@ -75,6 +75,14 @@ HOUSE_REGISTER = (
         r"\bassistants?\b|\balpha\b",
         re.I,
     )),
+    # Founder 2026-12-07 (cryptyx repo #1984, lib/positioning.ts BANNED_PHRASES): a reading is its number and threshold;
+    # the reference phrase family ("against its own history", "own trailing year", "vs own history"), "how stretched",
+    # "statistically oversold" and "a high/low reading" are retired. "Stretched" alone stays: it is a lens `state` value.
+    ("retired reading wording", re.compile(
+        r"\bown (?:1-year |past-year |past |trailing )?(?:history|year|365)|\b(?:its|their) 1-year history|"
+        r"\bvs (?:its )?own history|how stretched|statistically oversold|365-day norm|\ba (?:high|low) reading\b",
+        re.I,
+    )),
     ("model vendor name", re.compile(r"\b(?:Anthropic|OpenAI|xAI|Nous Research|GPT-?\d*|Gemini|Llama|Mistral)\b")),
     ("raw metric ID", re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")),
 )
