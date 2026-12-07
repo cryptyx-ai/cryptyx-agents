@@ -70,7 +70,7 @@ CRYPTYX receives asset symbols only, never balances, position sizes or account i
 
 ## Legal notice
 
-CRYPTYX provides historical market statistics. History is not a forecast. Not investment advice.
+CRYPTYX provides historical market statistics. Nothing here is an offer, a solicitation or investment advice, and historical results do not predict future results. Digital assets carry substantial risk of loss.
 
 ## License
 
