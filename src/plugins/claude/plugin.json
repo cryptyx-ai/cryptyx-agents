@@ -1,12 +1,12 @@
 {
   "name": "cryptyx",
-  "version": "0.6.1",
-  "description": "CRYPTYX — Digital Asset Intelligence. Institutional-grade quant intelligence for digital assets: scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest your own strategies. 8 factor classes, 8 horizons (1–365 days). Only asset symbols are shared.",
+  "version": "0.8.0",
+  "description": "Signal or noise, measured before your agent trades. Institutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest the strategies your agent runs.",
   "author": {
     "name": "CRYPTYX"
   },
   "homepage": "https://cryptyx.ai/docs/agents",
-  "repository": "https://github.com/cryptyx-ai/agents",
+  "repository": "https://github.com/cryptyx-ai/cryptyx-agents",
   "license": "MIT",
   "skills": "./skills/",
   "mcpServers": {

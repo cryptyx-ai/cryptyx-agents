@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.8.0
+
+- Directory listings: the repository root is now also an Agent Plugins 1.0.0 package, with `plugin.json` and `mcp.json` at the root (one Streamable HTTP server, `https://mcp.cryptyx.ai/api/mcp`, no headers), for the Cursor marketplace and the Hermes Agent plugin catalog. The Claude Code and Grok Build layout (`.claude-plugin/`, `.mcp.json`) is unchanged. `assets/logo.svg` and a 2:1 `assets/catalog-card.png` are committed for the listings.
+- The exchange bridge skill is no longer shipped in any package; four skills remain (router, holdings, investigate, build-setup). The router and holdings skills work from the assets the user names.
+- Plugin descriptions use the listing copy: "Signal or noise, measured before your agent trades." with the count-free one-liner. The repository address is `cryptyx-ai/cryptyx-agents` in every manifest and README.
+- Copy: the README opens with the current hook, its first prompts match the connector's, and "historical outcomes" replaces "what followed"; "Statistical outliers" replaces "Statistically significant shifts"; the factor class list says "liquidity", not "order book"; skills name readings by their plain label and never show raw IDs; the legal notice drops the sentence about orders on the user's exchange.
+- The build now checks every shipped file (not only the ChatGPT ZIP) for house-register wording, model-vendor names and raw metric IDs, keeps the root `plugin.json` and `mcp.json` byte-identical to their sources, and checks the logo and catalog card. `tests/test_release_manifests.py` validates the root against the vendored Agent Plugins schemas and the layout Grok Build indexes.
+
+## 0.7.1
+
+- ChatGPT package: review metadata in `.codex-plugin/plugin.json` under `extensions.com.openai`: `review.test_cases` (5 positive with prompt, tools and expected behaviour; 3 negative with prompt and expected behaviour) and `publication.release_notes`. The dashboard marks review cases as managed by the ZIP, so they must ship in it. No demo recording URL yet, and no reviewer credentials (those go in the dashboard's secure form).
+- The ZIP check requires exactly 5 positive and 3 negative cases when cases are present, and scans them and the release note for banned copy.
+
+## 0.7.0
+
+- New build target for the ChatGPT and Codex plugin directory: `dist/cryptyx-chatgpt-vX.Y.Z.zip` in the Codex layout (`.codex-plugin/plugin.json` with the listing `interface`, one remote MCP server in `.mcp.json`, four skills, `assets/` icons rendered from the Level mark). No hooks, scripts, secrets, test credentials or reviewer instructions; the build checks the ZIP and fails if any appear.
+- The ChatGPT package leaves out the exchange bridge (directory plugins must not direct the model to other connectors or towards trades) and strips free and Pro labels from its skills (no pricing or plan wording); limit messages from the server are relayed as returned.
+- House register pass on every skill: "historical outcomes", "prior instances" and "forward returns" replace "what followed", "what happened last time" and "past episodes"; "statistical outlier" replaces "statistically significant shift" and "extreme" for a reading; the router opens with the hook "Signal or noise, measured before your agent trades."; first prompts match `lib/positioning.ts` and use report, identify or test; horizons are explained with the approved buckets sentence.
+- `tests/`: unit tests that the built ZIP passes its check and that the check catches env files, keys, hooks, reviewer fields, extra servers, bad frontmatter and pricing wording. CI runs them.
+
 ## 0.6.1
 
 - Count-free copy (founder approved 2026-11-20): the plugin descriptions, README and skills no longer state scale numbers that drift as the engine grows ("200+ assets", "670+ metrics", "5+ years"). They say "hundreds of metrics", "the most-traded digital assets" and "every covered asset", and readings are scored against the asset's own trailing year, with daily history back to 2021 (the previous "scored against 5+ years" was wrong).

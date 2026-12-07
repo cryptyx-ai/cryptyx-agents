@@ -1,7 +1,9 @@
 name: build
 
 # Validates the plugin on every PR: manifests in sync, skills name only connector
-# tools, links resolve, and no shipped copy carries a scale number or "coin".
+# tools, links resolve, no shipped copy carries a scale number, "coin" or house-register wording,
+# the root Agent Plugins manifests match their sources and schemas, and the ChatGPT ZIP passes its
+# check (no secrets, hooks or reviewer fields; valid manifest and SKILL.md frontmatter).
 # A tagged release is pinned by marketplaces, so a count must never reach one.
 on:
   pull_request:
@@ -22,3 +24,5 @@ jobs:
           python-version: '3.12'
       - name: Validate and build distributions
         run: python3 scripts/build-distributions.py dist
+      - name: Tests (ChatGPT ZIP check; root manifests against the Agent Plugins schemas)
+        run: python3 -m unittest discover -s tests -v

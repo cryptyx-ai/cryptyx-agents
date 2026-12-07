@@ -3,6 +3,6 @@
   "owner": { "name": "CRYPTYX" },
   "metadata": { "description": "CRYPTYX skills and MCP connection for agents" },
   "plugins": [
-    { "name": "cryptyx", "source": "./", "description": "CRYPTYX — Digital Asset Intelligence: institutional-grade quant intelligence for your agent", "version": "0.6.1", "license": "MIT" }
+    { "name": "cryptyx", "source": "./", "description": "Signal or noise, measured before your agent trades. Institutional-grade quant intelligence for digital assets.", "version": "0.8.0", "license": "MIT" }
   ]
 }

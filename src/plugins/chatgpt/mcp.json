@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "cryptyx": { "url": "https://mcp.cryptyx.ai/api/mcp" }
+  }
+}
