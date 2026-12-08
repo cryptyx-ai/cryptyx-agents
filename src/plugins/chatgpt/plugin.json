@@ -35,7 +35,7 @@
     "privacyPolicyURL": "https://cryptyx.ai/privacy",
     "termsOfServiceURL": "https://cryptyx.ai/terms",
     "defaultPrompt": [
-      "Identify whether BTC's 90- and 180-day readings are a statistical outlier today, with forward returns against the base rate.",
+      "My rule: add to ETH only when it reads −1.5σ or lower. Report where it stands and the historical outcomes of prior instances.",
       "Identify prior instances when BTC broke down like this and report the forward returns at 7, 30 and 90 days.",
       "Scan the market for statistical outliers in volatility today."
     ],
