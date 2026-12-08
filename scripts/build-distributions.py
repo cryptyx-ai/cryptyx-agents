@@ -6,15 +6,17 @@ Usage: python3 scripts/build-distributions.py dist
 Produces, under <out>/packages/:
   cryptyx-agent-plugin-vX.Y.Z  portable Agent Plugins 1.0.0 package (Cursor, Hermes, ...)
   cryptyx-claude-vX.Y.Z        Claude Code / Grok Build package (.claude-plugin + .mcp.json)
+  cryptyx-cursor-vX.Y.Z        Cursor / Grok Build marketplace package (.cursor-plugin + .mcp.json + assets/logo.svg)
   cryptyx-codex-vX.Y.Z         Codex marketplace wrapping the portable package
   cryptyx-chatgpt-vX.Y.Z       ChatGPT / Codex plugin directory package (Codex layout)
 and <out>/cryptyx-chatgpt-vX.Y.Z.zip, the file uploaded to the OpenAI plugin directory, checked by
 scripts/chatgpt_zip_check.py (no secrets, valid manifest and SKILL.md frontmatter). Plus a SHA256SUMS file. Standard library only.
 
-The repository root is also an installable plugin for hosts and catalogs that pin this repo at a commit, in two
+The repository root is also an installable plugin for hosts and catalogs that pin this repo at a commit, in three
 layouts kept byte-identical to their sources: Agent Plugins 1.0.0 (plugin.json + mcp.json + skills/; Cursor, Hermes
-Agent) and Claude Code / Grok Build (.claude-plugin/ + .mcp.json + skills/). assets/ holds the logo and the 2:1
-catalog card those listings reference.
+Agent), Claude Code / Grok Build (.claude-plugin/ + .mcp.json + skills/) and the Cursor / Grok Build marketplace
+manifest (.cursor-plugin/plugin.json, which points at .mcp.json, skills/ and assets/logo.svg). assets/ holds the logo
+and the 2:1 catalog card those listings reference.
 """
 
 from __future__ import annotations
@@ -93,9 +95,25 @@ ROOT_COPIES = (
     (".mcp.json", "src/plugins/claude/mcp.json"),
     ("plugin.json", "src/plugins/portable/plugin.json"),
     ("mcp.json", "src/plugins/portable/mcp.json"),
+    (".cursor-plugin/plugin.json", "src/plugins/cursor/plugin.json"),
 )
 LOGO = "assets/logo.svg"
 CATALOG_CARD = "assets/catalog-card.png"
+
+# Cursor / Grok Build plugin manifest (.cursor-plugin/plugin.json). Mirrors the closed schema in cursor/plugins
+# schemas/plugin.schema.json ("additionalProperties": false; author allows name and email only) and the path rules of
+# the marketplace submission checklist (docs.grok.com/build/agents-window/reference/plugins), both read 2026-12-08.
+# That repo carries no licence, so the schema is not vendored; these sets follow it.
+CURSOR_KEYS = {
+    "name", "displayName", "description", "version", "minClientVersions", "author", "publisher", "homepage",
+    "repository", "license", "logo", "keywords", "category", "tags", "commands", "agents", "skills", "rules", "hooks",
+    "variables", "mcpServers",
+}
+CURSOR_AUTHOR_KEYS = {"name", "email"}
+CURSOR_NAME_RE = re.compile(r"^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$")
+# Every Cursor string must be one already shipped elsewhere: the manifest adds no listing copy of its own.
+CURSOR_SAME_AS_PORTABLE = ("name", "description", "homepage", "repository", "license", "keywords")
+CURSOR_PATHS = {"logo": LOGO, "skills": "./skills/", "mcpServers": "./.mcp.json"}
 
 # ChatGPT / Codex plugin directory build (OpenAI plugin guidelines, read 2026-12-02).
 # - No exchange bridge (held out of every package since 0.8.0): plugins must not instruct the model to
@@ -166,13 +184,43 @@ def check_scale_numbers() -> None:
         fail("copy carries a scale number, \"coin\" or wording the house register rules out:\n  " + "\n  ".join(hits))
 
 
+def validate_cursor(cursor: dict, portable: dict, chatgpt: dict) -> None:
+    """The Cursor / Grok Build manifest: closed schema, safe relative paths, no copy of its own."""
+    extra = set(cursor) - CURSOR_KEYS
+    if extra:
+        fail(f"cursor plugin.json has keys outside the Cursor schema: {sorted(extra)}")
+    if not CURSOR_NAME_RE.match(cursor.get("name", "")):
+        fail("cursor plugin.json name must be lowercase kebab-case")
+    if not set(cursor.get("author", {})) <= CURSOR_AUTHOR_KEYS or not cursor["author"].get("name"):
+        fail("cursor plugin.json author takes name (required) and email only")
+    for key in CURSOR_SAME_AS_PORTABLE:
+        if cursor.get(key) != portable.get(key):
+            fail(f"cursor plugin.json {key} must equal the portable manifest's (no new listing copy)")
+    if cursor["author"]["name"] != portable["author"]["name"]:
+        fail("cursor plugin.json author name must equal the portable manifest's")
+    if cursor.get("displayName") != chatgpt["interface"]["displayName"]:
+        fail("cursor plugin.json displayName must equal the shipped display name")
+    for key, expected in CURSOR_PATHS.items():
+        value = cursor.get(key)
+        if value != expected:
+            fail(f"cursor plugin.json {key} must be {expected!r}, got {value!r}")
+        rel = Path(value)
+        if rel.is_absolute() or ".." in rel.parts or not (ROOT / rel).exists():
+            fail(f"cursor plugin.json {key} must be a relative path inside the plugin that exists: {value}")
+    servers = load(ROOT / cursor["mcpServers"])["mcpServers"]
+    if servers != {"cryptyx": {"type": "http", "url": MCP_URL}}:
+        fail(f"cursor plugin.json mcpServers must resolve to one remote http server, cryptyx, at {MCP_URL}")
+
+
 def validate_sources() -> str:
     claude = load(ROOT / "src/plugins/claude/plugin.json")
     portable = load(ROOT / "src/plugins/portable/plugin.json")
     market = load(ROOT / "src/plugins/claude/marketplace.json")
     chatgpt = load(ROOT / "src/plugins/chatgpt/plugin.json")
+    cursor = load(ROOT / "src/plugins/cursor/plugin.json")
     version = claude["version"]
-    if any(v != version for v in (portable.get("version"), market["plugins"][0].get("version"), chatgpt.get("version"))):
+    others = (portable.get("version"), market["plugins"][0].get("version"), chatgpt.get("version"), cursor.get("version"))
+    if any(v != version for v in others):
         fail("version mismatch across manifests")
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         fail(f"version is not semver: {version}")
@@ -205,6 +253,7 @@ def validate_sources() -> str:
         fail("portable mcp.json must declare one streamable-http server, cryptyx, with no headers")
     if portable["$schema"] != load(ROOT / "schemas/1.0.0/plugin.schema.json")["$id"]:
         fail("portable plugin.json must declare the Agent Plugins 1.0.0 schema id")
+    validate_cursor(cursor, portable, chatgpt)
 
     # The repo root is itself an installable plugin (Grok Build, Claude Code, Cursor and Hermes pin
     # it at a commit), so its manifests must match the source copies byte for byte.
@@ -305,6 +354,15 @@ def build(out: Path) -> None:
     # Grok Build reads MCP servers only from .mcp.json at the plugin root.
     shutil.copy2(ROOT / "src/plugins/claude/mcp.json", claude / ".mcp.json")
     copy_skills(claude)
+
+    # Cursor / Grok Build marketplace: .cursor-plugin/plugin.json names its skills, MCP file and logo explicitly.
+    cursor = pkgs / f"cryptyx-cursor-v{version}"
+    (cursor / ".cursor-plugin").mkdir(parents=True)
+    shutil.copy2(ROOT / "src/plugins/cursor/plugin.json", cursor / ".cursor-plugin/plugin.json")
+    shutil.copy2(ROOT / "src/plugins/claude/mcp.json", cursor / ".mcp.json")
+    (cursor / "assets").mkdir()
+    shutil.copy2(ROOT / LOGO, cursor / LOGO)
+    copy_skills(cursor)
 
     codex = pkgs / f"cryptyx-codex-v{version}"
     (codex / ".agents/plugins").mkdir(parents=True)

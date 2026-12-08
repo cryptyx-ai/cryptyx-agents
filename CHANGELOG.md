@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2
+
+- Cursor / Grok Build marketplace manifest: `.cursor-plugin/plugin.json` at the repository root (source `src/plugins/cursor/plugin.json`, kept byte-identical by the build). It reuses the strings already shipped (name, display name, description, author, homepage, repository, license, keywords) and points at `skills/`, `.mcp.json` (the remote MCP server `https://mcp.cryptyx.ai/api/mcp`) and `assets/logo.svg`. No new listing copy.
+- The build adds a fifth package, `cryptyx-cursor-vX.Y.Z` (`.cursor-plugin/plugin.json`, `.mcp.json`, `skills/`, `assets/logo.svg`, README, LICENSE), and fails if the Cursor manifest has a key outside Cursor's closed schema, a path that is absolute, climbs out of the plugin or does not exist, or a string that differs from the other manifests.
+- `tests/test_release_manifests.py` checks the root and the built Cursor package the way Cursor's plugin validator does, and that every manifest carries the same version.
+
 ## 0.8.1
 
 - Copy (founder decision 2026-12-07, one voice on every surface): a reading is its σ number and threshold. The goal prompts in the README and the router skill are the connector's first prompts, word for word ("identify whether … is a statistical outlier today, with forward returns against the base rate"; the accumulate rule "reads −1.5σ or lower"). σ is defined once per surface: "σ: z-score on a trailing 365-day window, per asset." The holdings skill lists the threshold tags (Beyond −2σ to Beyond +2σ) the asset study now returns. The ChatGPT listing text, starter prompt, review test cases and release note follow the same wording.

@@ -5,6 +5,9 @@
   enforces when it loads a portable plugin (string fields, author keys, https URL, SKILL.md frontmatter).
 - Grok Build (xai-org/plugin-marketplace scripts/plugin_catalog.py): manifest from .claude-plugin/plugin.json,
   MCP servers from .mcp.json, skills from skills/<name>/SKILL.md.
+- Cursor / Grok Build marketplace (cursor/plugins schemas/plugin.schema.json and scripts/validate-template.mjs, read
+  2026-12-08): .cursor-plugin/plugin.json in the closed schema, relative paths that exist, the same version in every
+  manifest, and the built cryptyx-cursor package laid out the same way.
 - The build's copy check catches house-register wording in any shipped file.
 Standard library only, like the build.
 """
@@ -15,6 +18,8 @@ import importlib.util
 import json
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,7 +66,7 @@ class AgentPluginsRoot(unittest.TestCase):
     def test_versions_and_repository_agree_everywhere(self):
         version = load("plugin.json")["version"]
         repo = "https://github.com/cryptyx-ai/cryptyx-agents"
-        for rel in ("plugin.json", ".claude-plugin/plugin.json", "src/plugins/chatgpt/plugin.json"):
+        for rel in ("plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "src/plugins/chatgpt/plugin.json"):
             self.assertEqual(load(rel)["version"], version, rel)
             self.assertEqual(load(rel)["repository"], repo, rel)
         self.assertEqual(load(".claude-plugin/marketplace.json")["plugins"][0]["version"], version)
@@ -75,6 +80,7 @@ class AgentPluginsRoot(unittest.TestCase):
         )
         self.assertEqual(load("plugin.json")["description"], variant_l)
         self.assertEqual(load(".claude-plugin/plugin.json")["description"], variant_l)
+        self.assertEqual(load(".cursor-plugin/plugin.json")["description"], variant_l)
         self.assertTrue(variant_l.startswith(load(".claude-plugin/marketplace.json")["plugins"][0]["description"]))
 
     def test_skills_are_valid_agent_skills(self):
@@ -102,6 +108,80 @@ class GrokBuildRoot(unittest.TestCase):
         self.assertEqual(manifest["skills"], "./skills/")
         self.assertEqual(manifest["mcpServers"]["cryptyx"]["url"], MCP_URL)
         self.assertFalse((ROOT / "hooks").exists(), "no hooks ship in this plugin")
+
+
+# cursor/plugins schemas/plugin.schema.json (closed: additionalProperties false), read 2026-12-08.
+CURSOR_KEYS = {
+    "name", "displayName", "description", "version", "minClientVersions", "author", "publisher", "homepage",
+    "repository", "license", "logo", "keywords", "category", "tags", "commands", "agents", "skills", "rules", "hooks",
+    "variables", "mcpServers",
+}
+CURSOR_PATH_FIELDS = ("logo", "rules", "skills", "agents", "commands", "hooks", "mcpServers")
+
+
+def check_cursor_plugin(test: unittest.TestCase, plugin_dir: Path) -> None:
+    """The checks cursor/plugins scripts/validate-template.mjs runs on one plugin directory."""
+    manifest = json.loads((plugin_dir / ".cursor-plugin/plugin.json").read_text())
+    test.assertLessEqual(set(manifest), CURSOR_KEYS, "keys outside the closed Cursor schema")
+    test.assertRegex(manifest["name"], r"^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$")
+    test.assertLessEqual(set(manifest["author"]), {"name", "email"})
+    test.assertTrue(manifest["author"]["name"])
+    test.assertRegex(manifest["version"], r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+    for key in ("homepage", "repository"):
+        test.assertTrue(manifest[key].startswith("https://"), key)
+    for field in CURSOR_PATH_FIELDS:
+        if field not in manifest:
+            continue
+        value = manifest[field]
+        test.assertIsInstance(value, str, field)
+        rel = Path(value)
+        test.assertFalse(rel.is_absolute() or ".." in rel.parts, f"{field}: {value}")
+        test.assertTrue((plugin_dir / rel).exists(), f"{field} references missing path {value}")
+    mcp = json.loads((plugin_dir / manifest["mcpServers"]).read_text())
+    test.assertEqual(mcp, {"mcpServers": {"cryptyx": {"type": "http", "url": MCP_URL}}})
+    skills_dir = plugin_dir / manifest["skills"]
+    for skill in sorted(skills_dir.glob("*/SKILL.md")):
+        fm = frontmatter(skill)
+        test.assertTrue(fm.get("name") and fm.get("description"), skill)
+    test.assertEqual(sorted(p.parent.name for p in skills_dir.glob("*/SKILL.md")), SKILLS)
+    test.assertIn(b"<svg", (plugin_dir / manifest["logo"]).read_bytes()[:400])
+    test.assertTrue((plugin_dir / "README.md").is_file(), "the submission checklist asks for a README")
+
+
+class CursorRoot(unittest.TestCase):
+    def test_root_is_a_valid_cursor_plugin(self):
+        check_cursor_plugin(self, ROOT)
+
+    def test_manifest_reuses_shipped_strings_only(self):
+        cursor, portable = load(".cursor-plugin/plugin.json"), load("plugin.json")
+        for key in ("name", "version", "description", "homepage", "repository", "license", "keywords"):
+            self.assertEqual(cursor[key], portable[key], key)
+        self.assertEqual(cursor["author"], {"name": portable["author"]["name"]})
+        self.assertEqual(cursor["displayName"], load("src/plugins/chatgpt/plugin.json")["interface"]["displayName"])
+        self.assertEqual((ROOT / ".cursor-plugin/plugin.json").read_bytes(), (ROOT / "src/plugins/cursor/plugin.json").read_bytes())
+
+    def test_every_manifest_carries_one_version(self):
+        # cursor/plugins scripts/validate-plugins.mjs fails when these differ.
+        versions = {rel: load(rel)["version"] for rel in (".cursor-plugin/plugin.json", ".claude-plugin/plugin.json", "plugin.json")}
+        self.assertEqual(len(set(versions.values())), 1, versions)
+
+
+class CursorPackage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        out = Path(cls.tmp.name) / "dist"
+        subprocess.run([sys.executable, str(ROOT / "scripts/build-distributions.py"), str(out)], check=True, capture_output=True)
+        cls.pkg = out / "packages" / f"cryptyx-cursor-v{load('plugin.json')['version']}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_built_package_is_a_valid_cursor_plugin(self):
+        check_cursor_plugin(self, self.pkg)
+        self.assertTrue((self.pkg / "LICENSE").is_file())
+        self.assertFalse((self.pkg / "hooks").exists(), "no hooks ship in this plugin")
 
 
 class HouseRegisterCheck(unittest.TestCase):
@@ -144,6 +224,22 @@ class HouseRegisterCheck(unittest.TestCase):
         self.assertCopyFails("skills/cryptyx/SKILL.md", "Scored against the asset's own trailing year.", "retired reading wording")
         self.assertCopyFails("skills/cryptyx-holdings/SKILL.md", "Report how stretched SOL is.", "retired reading wording")
         self.assertCopyFails("README.md", "Statistically oversold against its 1-year history.", "retired reading wording")
+
+    def test_cursor_manifest_rejects_new_keys_and_copy(self):
+        path = self.tmp / "repo/src/plugins/cursor/plugin.json"
+        original = path.read_text()
+        try:
+            for change, label in (
+                ({"interface": {}}, "outside the Cursor schema"),
+                ({"description": "A new line of listing copy."}, "no new listing copy"),
+                ({"logo": "../logo.svg"}, "logo must be"),
+            ):
+                path.write_text(json.dumps({**json.loads(original), **change}))
+                with self.assertRaises(SystemExit) as ctx:
+                    self.build.validate_sources()
+                self.assertIn(label, str(ctx.exception))
+        finally:
+            path.write_text(original)
 
     def test_catches_vendor_names_and_raw_ids(self):
         self.assertCopyFails("README.md", "Built on OpenAI.", "model vendor name")
