@@ -1,6 +1,6 @@
 {
   "name": "cryptyx",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "CRYPTYX — Digital Asset Intelligence. Institutional-grade quant intelligence for digital assets: scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest your own strategies. 8 factor classes, 8 horizons (1–365 days). Only asset symbols are shared.",
   "author": {
     "name": "CRYPTYX",
@@ -21,11 +21,11 @@
   "interface": {
     "displayName": "CRYPTYX",
     "shortDescription": "Digital Asset Intelligence",
-    "longDescription": "Signal or noise, measured before your agent trades.\n\nInstitutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest the strategies your agent runs.\n\nWhether you're trading short-term, accumulating over months, taking profit into strength or watching for a statistical outlier, CRYPTYX gives your agent the numbers behind the call. It is a multi-factor, multi-horizon quant engine: hundreds of metrics across eight factor classes for the most-traded digital assets, each read against the asset's own trailing year at eight standard horizons from 1 to 365 days, with daily history back to 2021. Ask about any asset in plain English and see the historical outcomes of prior instances, against the base rate. Or go deeper: scan the market for statistical outliers and backtest your own rules. Your agent reads the intelligence; your rules decide; your exchange executes.\n\nBuilt for traders, quants and agent builders who want the statistics behind a move: where each reading sits against the asset's own history, the forward returns of prior instances at 7, 30 and 90 days, with sample size, base rate and hit rate.\n\nLimits: CRYPTYX covers digital assets only and reports historical market statistics. It places no trades, moves no funds and reads no wallets, balances or exchange accounts; only asset symbols are sent. History is not a forecast. Not investment advice.",
+    "longDescription": "Signal or noise, measured before your agent trades.\n\nInstitutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest the strategies your agent runs.\n\nWhether you're trading short-term, accumulating over months, taking profit into strength or watching for a statistical outlier, CRYPTYX gives your agent the numbers behind the call. It is a multi-factor, multi-horizon quant engine: hundreds of metrics across eight factor classes for the most-traded digital assets, each read as a z-score at eight standard horizons from 1 to 365 days, with daily history back to 2021. Ask about any asset in plain English and see the historical outcomes of prior instances, against the base rate. Or go deeper: scan the market for statistical outliers and backtest your own rules. Your agent reads the intelligence; your rules decide; your exchange executes.\n\nBuilt for traders, quants and agent builders who want the statistics behind a move: each reading's σ number and threshold (σ: z-score on a trailing 365-day window, per asset), the forward returns of prior instances at 7, 30 and 90 days, with sample size, base rate and hit rate.\n\nLimits: CRYPTYX covers digital assets only and reports historical market statistics. It places no trades, moves no funds and reads no wallets, balances or exchange accounts; only asset symbols are sent. History is not a forecast. Not investment advice.",
     "developerName": "CRYPTYX",
     "category": "Finance",
     "capabilities": [
-      "Asset study against its own history",
+      "Signal or noise: every factor class and horizon on one asset.",
       "Prior instances and forward returns",
       "Market scan for statistical outliers",
       "Backtests of your own rules"
@@ -35,7 +35,7 @@
     "privacyPolicyURL": "https://cryptyx.ai/privacy",
     "termsOfServiceURL": "https://cryptyx.ai/terms",
     "defaultPrompt": [
-      "Report where ETH, SOL and HYPE stand on the 7- and 14-day horizons against their own history.",
+      "My rule: add to ETH only when it reads −1.5σ or lower. Report where it stands and the historical outcomes of prior instances.",
       "Identify prior instances when BTC broke down like this and report the forward returns at 7, 30 and 90 days.",
       "Scan the market for statistical outliers in volatility today."
     ],
@@ -57,9 +57,9 @@
             },
             {
               "description": "One asset, today's readings",
-              "prompt": "Report where SOL's readings sit against its own history today.",
+              "prompt": "Identify whether SOL's short- and long-term readings are a statistical outlier today, with forward returns against the base rate.",
               "tools_triggered": "get_coin_study",
-              "expected_behavior": "Each reading as a sigma number against SOL's own trailing 365 days (σ defined once), with its plain-English meaning quoted as returned. The tactical and structural lenses are shown separately. 7-day realised volatility, and whether it is expanding, compressing or stable. The as-of date. No advice. Ends with one next step and \"Not investment advice.\""
+              "expected_behavior": "Each reading as its σ number and threshold, quoted as returned (σ defined once). The tactical and structural lenses are shown separately. 7-day realised volatility, and whether it is expanding, compressing or stable. The as-of date. No advice. Ends with one next step and \"Not investment advice.\""
             },
             {
               "description": "Prior instances of a move (preset)",
@@ -75,7 +75,7 @@
             },
             {
               "description": "Test a rule on history (custom conditions)",
-              "prompt": "Test this rule on ETH: its 30-day trend at or below minus 1.5 standard deviations against its own history. Report the 7, 30 and 90-day forward returns against the base rate.",
+              "prompt": "Test this rule on ETH: its 30-day trend at or below −1.5σ. Report the 7, 30 and 90-day forward returns against the base rate.",
               "tools_triggered": "get_episode_study",
               "expected_behavior": "The rule as tested; the table of prior instances (every row); median forward returns against the all-days base rate; hit rate, t-stat and the random-entry test. \"Statistically significant\" appears only where the verdict rule returns it. No recommendation to act on the rule."
             }
@@ -100,7 +100,7 @@
         }
       },
       "publication": {
-        "release_notes": "First release of CRYPTYX for ChatGPT. Connect the CRYPTYX remote server with OAuth sign-in. Ask about any covered digital asset in plain English: where each reading sits against the asset's own trailing year on eight horizons from 1 to 365 days, and every prior instance of a move with forward returns at 7, 30 and 90 days against the base rate. Scan the market for statistical outliers and backtest your own rules. The package bundles four skills that route each question by goal. Read-only: it places no trades, moves no funds and reads no wallets or balances. Not investment advice."
+        "release_notes": "First release of CRYPTYX for ChatGPT. Connect the CRYPTYX remote server with OAuth sign-in. Ask about any covered digital asset in plain English: each reading as a z-score on eight horizons from 1 to 365 days, and every prior instance of a move with forward returns at 7, 30 and 90 days against the base rate. Scan the market for statistical outliers and backtest your own rules. The package bundles four skills that route each question by goal. Read-only: it places no trades, moves no funds and reads no wallets or balances. Not investment advice."
       }
     }
   }

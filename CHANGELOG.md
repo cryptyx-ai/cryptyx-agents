@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1
+
+- Copy (founder decision 2026-12-07, one voice on every surface): a reading is its σ number and threshold. The goal prompts in the README and the router skill are the connector's first prompts, word for word ("identify whether … is a statistical outlier today, with forward returns against the base rate"; the accumulate rule "reads −1.5σ or lower"). σ is defined once per surface: "σ: z-score on a trailing 365-day window, per asset." The holdings skill lists the threshold tags (Beyond −2σ to Beyond +2σ) the asset study now returns. The ChatGPT listing text, starter prompt, review test cases and release note follow the same wording.
+- ChatGPT starter prompt (founder approved 2026-12-08): the accumulate rule, "My rule: add to ETH only when it reads −1.5σ or lower. Report where it stands and the historical outcomes of prior instances." ("now" dropped to fit the 128-character directory limit; the README and router skill keep it).
+- Build-setup skill examples (founder approved 2026-12-08): funding is written in σ form with no sign word ("funding below −1σ"; "Trend efficiency above +1.5σ AND funding below −1σ"). σ is a position on the asset's trailing 365-day window, not the sign of funding.
+- The README "Connect" section links to `https://cryptyx.ai/c/plugin`.
+- The build and the ChatGPT ZIP check now fail on the retired reading wording ("against its own history", "own trailing year", "1-year history", "how stretched", "statistically oversold", "a high/low reading"). "Stretched" on its own stays allowed as a lens `state` value.
+
 ## 0.8.0
 
 - Directory listings: the repository root is now also an Agent Plugins 1.0.0 package, with `plugin.json` and `mcp.json` at the root (one Streamable HTTP server, `https://mcp.cryptyx.ai/api/mcp`, no headers), for the Cursor marketplace and the Hermes Agent plugin catalog. The Claude Code and Grok Build layout (`.claude-plugin/`, `.mcp.json`) is unchanged. `assets/logo.svg` and a 2:1 `assets/catalog-card.png` are committed for the listings.

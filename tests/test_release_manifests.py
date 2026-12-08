@@ -139,6 +139,12 @@ class HouseRegisterCheck(unittest.TestCase):
         self.assertCopyFails("src/plugins/README.md", "Your trading assistant.", "house register")
         self.assertCopyFails("README.md", "Sharpen your edge.", "house register")
 
+    def test_catches_retired_reading_wording(self):
+        self.assertCopyFails("README.md", "Where BTC stands against its own history.", "retired reading wording")
+        self.assertCopyFails("skills/cryptyx/SKILL.md", "Scored against the asset's own trailing year.", "retired reading wording")
+        self.assertCopyFails("skills/cryptyx-holdings/SKILL.md", "Report how stretched SOL is.", "retired reading wording")
+        self.assertCopyFails("README.md", "Statistically oversold against its 1-year history.", "retired reading wording")
+
     def test_catches_vendor_names_and_raw_ids(self):
         self.assertCopyFails("README.md", "Built on OpenAI.", "model vendor name")
         self.assertCopyFails("skills/cryptyx-holdings/SKILL.md", "Quote BTC_TREND_30D.", "raw metric ID")
