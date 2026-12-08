@@ -57,10 +57,11 @@ Remote MCP: `https://mcp.cryptyx.ai/api/mcp`. Sign in through your client's OAut
 
 ## Packages
 
-The repository root is itself a plugin in two layouts: `plugin.json` with `mcp.json` ([Agent Plugins 1.0.0](https://agent-plugins.org/), for Cursor, Hermes Agent and other compatible agents) and `.claude-plugin/` with `.mcp.json` (Claude Code and Grok Build). `python3 scripts/build-distributions.py dist` also builds four standalone packages under `dist/packages/`, with a `SHA256SUMS` file:
+The repository root is itself a plugin in three layouts: `plugin.json` with `mcp.json` ([Agent Plugins 1.0.0](https://agent-plugins.org/), for Cursor, Hermes Agent and other compatible agents), `.claude-plugin/` with `.mcp.json` (Claude Code and Grok Build) and `.cursor-plugin/plugin.json` with `.mcp.json` (the Cursor / Grok Build marketplace). `python3 scripts/build-distributions.py dist` also builds five standalone packages under `dist/packages/`, with a `SHA256SUMS` file:
 
 - `cryptyx-agent-plugin-vX.Y.Z`: portable [Agent Plugins 1.0.0](https://agent-plugins.org/) package (Cursor, Hermes and other compatible clients).
 - `cryptyx-claude-vX.Y.Z`: Claude Code package (also readable by Grok Build).
+- `cryptyx-cursor-vX.Y.Z`: Cursor / Grok Build marketplace package (`.cursor-plugin/plugin.json`, `.mcp.json`, `skills/`, `assets/logo.svg`).
 - `cryptyx-codex-vX.Y.Z`: Codex marketplace containing the portable package.
 - `cryptyx-chatgpt-vX.Y.Z` and `dist/cryptyx-chatgpt-vX.Y.Z.zip`: the ChatGPT and Codex plugin directory package (`.codex-plugin/plugin.json`, `.mcp.json`, `skills/`, `assets/`). The build runs `scripts/chatgpt_zip_check.py` on the ZIP and fails on a secret, hook, script, reviewer field, second MCP server, invalid SKILL.md frontmatter, a listing field over the directory's limits, or pricing and plan wording. Tier labels are removed from its skills. Icons: `python3 scripts/render-icons.py` re-renders them from the Level mark.
 
