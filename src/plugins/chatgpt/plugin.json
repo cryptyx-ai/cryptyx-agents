@@ -1,6 +1,6 @@
 {
   "name": "cryptyx",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "CRYPTYX — Digital Asset Intelligence. Institutional-grade quant intelligence for digital assets: scan the market on hundreds of metrics, study every prior instance of a move, and test the rules your agent runs on years of history. 8 factor classes, 8 horizons (1–365 days). Only asset symbols are shared.",
   "author": {
     "name": "CRYPTYX",
@@ -21,14 +21,16 @@
   "interface": {
     "displayName": "CRYPTYX",
     "shortDescription": "Digital Asset Intelligence",
-    "longDescription": "Signal or noise, measured before your agent trades.\n\nInstitutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and test the rules your agent runs on years of history.\n\nWhether you're trading short-term, accumulating over months, taking profit into strength or watching for a statistical outlier, CRYPTYX gives your agent the numbers behind the call. It is a multi-factor, multi-horizon quant engine: hundreds of metrics across eight factor classes for the most-traded digital assets, each read as a z-score at eight standard horizons from 1 to 365 days, with daily history back to 2021. Ask about any asset in plain English and see the historical outcomes of prior instances, against the base rate. Or go deeper: scan the market for statistical outliers and backtest your own rules. Your agent reads the intelligence; your rules decide; your exchange executes.\n\nBuilt for traders, quants and agent builders who want the statistics behind a move: each reading's σ number and threshold (σ: z-score on a trailing 365-day window, per asset), the forward returns of prior instances at 7, 30 and 90 days, with sample size, base rate and hit rate.\n\nLimits: CRYPTYX covers digital assets only and reports historical market statistics. It places no trades, moves no funds and reads no wallets, balances or exchange accounts; only asset symbols are sent. History is not a forecast. Not investment advice.",
+    "longDescription": "Signal or noise, measured before your agent trades. CRYPTYX gives Claude, ChatGPT, Cursor, Grok, Hermes and any other MCP client quant intelligence for digital assets: today's readings on one asset, prior-instance studies with forward returns against the base rate, a market scan, and a daily tear sheet.\n\nEvery tool is read-only: none places an order, moves funds or changes your account.\n\nWhat your agent can do\n- Report today's read for an asset across factor classes and horizons, each reading in σ on a trailing 365-day window.\n- Test a condition on prior instances: forward returns at 7, 30 and 90 days, base rate, hit rate and a small-sample label.\n- Run the six Reference rules: Trend Squeeze, Range Coil, Stealth Volume, Churn, Position Purge and Capitulation.\n- Identify which assets sit past a σ threshold today.\n- Return the daily tear sheet and its share card image.\n- State whether an asset has a perpetual listed on Hyperliquid.\n\nTools (12): overview, asset study, episode study, daily tear sheet, market scan, single-reading test, combined-conditions test, featured readings, coverage check, data freshness, live prices, price history.\n\nTry\n- Test the Position Purge reference rule on ETH: report the prior instances and the forward returns at 7, 30 and 90 days against the base rate.\n- Identify the assets with a two-sigma volatility expansion today.\n- Report BTC's daily tear sheet.\n\nConnect: https://mcp.cryptyx.ai/api/mcp (OAuth sign-in; a first sign-in creates a free account). Data sent: asset symbols and the read requested, never balances, position sizes or account identifiers.\n\nNot investment advice.",
     "developerName": "CRYPTYX",
     "category": "Finance",
     "capabilities": [
-      "Signal or noise: every factor class and horizon on one asset.",
-      "Prior instances and forward returns",
-      "Market scan for statistical outliers",
-      "Backtests of your own rules"
+      "Report today's read for an asset across factor classes and horizons, each reading in σ on a trailing 365-day window.",
+      "Test a condition on prior instances: forward returns at 7, 30 and 90 days, base rate, hit rate and a small-sample label.",
+      "Run the six Reference rules: Trend Squeeze, Range Coil, Stealth Volume, Churn, Position Purge and Capitulation.",
+      "Identify which assets sit past a σ threshold today.",
+      "Return the daily tear sheet and its share card image.",
+      "State whether an asset has a perpetual listed on Hyperliquid."
     ],
     "websiteURL": "https://cryptyx.ai",
     "supportURL": "https://cryptyx.ai/support",

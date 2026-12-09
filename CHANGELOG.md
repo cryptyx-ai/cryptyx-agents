@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.4
+
+- ChatGPT listing text: approved long description and capabilities (founder 9 Dec). `src/plugins/chatgpt/plugin.json`: `interface.longDescription` is the approved long description without its title line (from "Signal or noise, measured before your agent trades." to "Not investment advice."), and `interface.capabilities` are its six "What your agent can do" bullets, verbatim (each within 120 characters). `shortDescription` ("Digital Asset Intelligence"), the starter prompts, review test cases and release note are unchanged; no other package's copy changes.
+
 ## 0.8.3
 
 - Wording: 'rules', not 'strategies' (founder 9 Dec). Every plugin description (root `plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, the portable, Claude, Cursor and ChatGPT sources, including the ChatGPT long description), the README and the router skill now say "test the rules your agent runs on years of history", the wording approved for the Hermes Agent catalog entry. No other copy changes.
