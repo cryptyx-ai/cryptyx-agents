@@ -2,7 +2,7 @@
 
 **CRYPTYX — Digital Asset Intelligence. Signal or noise, measured before your agent trades.**
 
-Institutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and build and backtest the strategies your agent runs.
+Institutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and test the rules your agent runs on years of history.
 
 It is a multi-factor, multi-horizon quant engine: hundreds of metrics across eight factor classes for the most-traded digital assets, each read as a z-score at eight standard horizons from 1 to 365 days, with daily history back to 2021. Your agent reads the intelligence; your rules decide; your exchange executes.
 

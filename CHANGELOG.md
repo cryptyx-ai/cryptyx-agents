@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.3
+
+- Wording: 'rules', not 'strategies' (founder 9 Dec). Every plugin description (root `plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, the portable, Claude, Cursor and ChatGPT sources, including the ChatGPT long description), the README and the router skill now say "test the rules your agent runs on years of history", the wording approved for the Hermes Agent catalog entry. No other copy changes.
+- The build's connector tool allowlist adds `get_tear_sheet` (Release 2 of the connector). No skill names it yet.
+
 ## 0.8.2
 
 - Cursor / Grok Build marketplace manifest: `.cursor-plugin/plugin.json` at the repository root (source `src/plugins/cursor/plugin.json`, kept byte-identical by the build). It reuses the strings already shipped (name, display name, description, author, homepage, repository, license, keywords) and points at `skills/`, `.mcp.json` (the remote MCP server `https://mcp.cryptyx.ai/api/mcp`) and `assets/logo.svg`. No new listing copy.

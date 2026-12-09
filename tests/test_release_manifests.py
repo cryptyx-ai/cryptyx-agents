@@ -75,8 +75,8 @@ class AgentPluginsRoot(unittest.TestCase):
     def test_listing_descriptions_are_the_approved_strings(self):
         variant_l = (
             "Signal or noise, measured before your agent trades. Institutional-grade quant intelligence for digital "
-            "assets. Scan the market on hundreds of metrics, study every prior instance of a move, and build and "
-            "backtest the strategies your agent runs."
+            "assets. Scan the market on hundreds of metrics, study every prior instance of a move, and test the "
+            "rules your agent runs on years of history."
         )
         self.assertEqual(load("plugin.json")["description"], variant_l)
         self.assertEqual(load(".claude-plugin/plugin.json")["description"], variant_l)
