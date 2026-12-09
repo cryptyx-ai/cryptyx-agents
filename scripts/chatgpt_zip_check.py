@@ -95,6 +95,10 @@ BANNED_COPY = (
     ("raw metric ID", re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")),
 )
 
+# Tool-name exemption for the pricing scan (see check(), "Copy rules"): only the "Tools (N): ..." line.
+TOOLS_LINE_RE = re.compile(r"^Tools \(\d+\): [^\n]*$", re.M)
+TOOL_NAME_EXEMPT_RE = re.compile(r"\b(?:live prices|price history)\b")
+
 INTERFACE_LIMITS = {"displayName": 30, "shortDescription": 30, "longDescription": 4000, "developerName": 80}
 URL_FIELDS = ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL")
 
@@ -309,8 +313,17 @@ def check(zip_path: str) -> list[str]:
                 errors.append(f"{n}: broken link {link}")
 
     # Copy rules on everything a reader or the model sees.
+    # One narrow exemption (0.8.4): in the long description's "Tools (N): ..." line, the tool names
+    # "live prices" and "price history" name market-data tools, not pricing, so only those two names
+    # on that one line are masked before the pricing-wording scan. Every other rule and field is unchanged.
+    scanned_ui = dict(manifest.get("interface") or {})
+    if isinstance(scanned_ui.get("longDescription"), str):
+        scanned_ui["longDescription"] = TOOLS_LINE_RE.sub(
+            lambda m: TOOL_NAME_EXEMPT_RE.sub("", m.group(0)), scanned_ui["longDescription"]
+        )
     listing = json.dumps(
-        {k: manifest.get(k) for k in ("description", "keywords", "interface")}
+        {k: manifest.get(k) for k in ("description", "keywords")}
+        | {"interface": scanned_ui}
         | {"review": manifest.get("extensions", {}).get("com.openai", {}).get("review"),
            "publication": manifest.get("extensions", {}).get("com.openai", {}).get("publication")},
         ensure_ascii=False,
