@@ -35,10 +35,10 @@ import chatgpt_zip_check  # noqa: E402
 MCP_URL = "https://mcp.cryptyx.ai/api/mcp"
 # The exchange bridge is held out of every package from 0.8.0 (directory listings; venue naming under review).
 SKILLS = ("cryptyx", "cryptyx-build-setup", "cryptyx-holdings", "cryptyx-investigate")
-# Tools the remote MCP connector lists (Release 1, cryptyx repo src/lib/mcp/connector-set.ts).
+# Tools the remote MCP connector lists (Release 2, cryptyx repo src/lib/mcp/connector-set.ts).
 # A skill naming any other tool would send the agent to a call the server refuses.
 CONNECTOR_TOOLS = {
-    "get_cryptyx_overview", "get_coin_study", "get_episode_study", "scan_metric_universe",
+    "get_cryptyx_overview", "get_coin_study", "get_tear_sheet", "get_episode_study", "scan_metric_universe",
     "analyze_metric", "analyze_metrics_composite", "get_price_history", "get_live_prices",
     "get_data_liveness", "check_coverage", "get_featured_metrics",
 }
