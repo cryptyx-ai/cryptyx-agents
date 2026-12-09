@@ -112,6 +112,15 @@ class ChatGPTZipTest(unittest.TestCase):
         self.assertFinding(errors, "house register")
         self.assertFinding(errors, "raw metric ID")
 
+    def test_tool_name_exemption_is_narrow(self) -> None:
+        # "live prices" and "price history" pass only as tool names on the "Tools (N):" line.
+        tools_only = "Read-only.\n\nTools (2): live prices, price history.\n\nNot investment advice."
+        errors = self.mutated({".codex-plugin/plugin.json": self.manifest_with(longDescription=tools_only)})
+        self.assertFalse([e for e in errors if "pricing or plan wording" in e], errors)
+        for text in ("Read-only. See live prices and price history.", "Tools (2): live prices, a free account."):
+            errors = self.mutated({".codex-plugin/plugin.json": self.manifest_with(longDescription=text)})
+            self.assertFinding(errors, "pricing or plan wording")
+
     def test_catches_listing_limits_and_icons(self) -> None:
         errors = self.mutated({".codex-plugin/plugin.json": self.manifest_with(displayName="X" * 31, supportURL="mailto:access@cryptyx.ai")})
         self.assertFinding(errors, "interface.displayName")

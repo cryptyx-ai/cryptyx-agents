@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.4
+
+- ChatGPT listing text: approved long description and capabilities (founder 9 Dec). `src/plugins/chatgpt/plugin.json`: `interface.longDescription` is the approved long description without its title line (from "Signal or noise, measured before your agent trades." to "Not investment advice."), with two ChatGPT-only trims the founder approved ("trim ok"): "CRYPTYX gives ChatGPT and any other MCP client" (no other host names) and "a first sign-in creates a CRYPTYX account" (no plan wording); and `interface.capabilities` are its six "What your agent can do" bullets, verbatim (each within 120 characters). `shortDescription` ("Digital Asset Intelligence"), the starter prompts, review test cases and release note are unchanged; no other package's copy changes.
+- ChatGPT ZIP check: one narrow exemption from the pricing-wording scan, for the tool names "live prices" and "price history" on the long description's "Tools (N): ..." line only. Every other rule is unchanged; a test checks the exemption does not reach any other text.
+
 ## 0.8.3
 
 - Wording: 'rules', not 'strategies' (founder 9 Dec). Every plugin description (root `plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, the portable, Claude, Cursor and ChatGPT sources, including the ChatGPT long description), the README and the router skill now say "test the rules your agent runs on years of history", the wording approved for the Hermes Agent catalog entry. No other copy changes.
