@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cryptyx",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "description": "Signal or noise, measured before your agent trades. Institutional-grade quant intelligence for digital assets. Scan the market on hundreds of metrics, study every prior instance of a move, and test the rules your agent runs on years of history.",
   "author": {
     "name": "CRYPTYX",
