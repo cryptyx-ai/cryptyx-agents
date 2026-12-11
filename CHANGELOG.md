@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.5
+
+- Skill triggers scoped to CRYPTYX and crypto by name (Hermes Agent catalog review, NousResearch/hermes-agent#166373; founder approved the wording 11 Dec, "nous go"). The descriptions of `cryptyx`, `cryptyx-holdings` and `cryptyx-investigate` no longer trigger on generic questions ("how do my assets look", "is this move real", "has this happened before", "why", "the user names an asset", accumulate / take profit / trade short-term). Each now asks for a CRYPTYX read of a crypto asset, holdings or move. Applies to every package that ships `skills/`. No other copy changes.
+
 ## 0.8.4
 
 - ChatGPT listing text: approved long description and capabilities (founder 9 Dec). `src/plugins/chatgpt/plugin.json`: `interface.longDescription` is the approved long description without its title line (from "Signal or noise, measured before your agent trades." to "Not investment advice."), with two ChatGPT-only trims the founder approved ("trim ok"): "CRYPTYX gives ChatGPT and any other MCP client" (no other host names) and "a first sign-in creates a CRYPTYX account" (no plan wording); and `interface.capabilities` are its six "What your agent can do" bullets, verbatim (each within 120 characters). `shortDescription` ("Digital Asset Intelligence"), the starter prompts, review test cases and release note are unchanged; no other package's copy changes.
