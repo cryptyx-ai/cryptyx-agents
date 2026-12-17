@@ -75,7 +75,17 @@ class ChatGPTZipTest(unittest.TestCase):
 
     def test_catches_secret_in_skill(self) -> None:
         skill = self.files["skills/cryptyx/SKILL.md"] + b"\nkey: sk-live-" + b"a1B2c3D4e5F6g7H8i9J0k1L2\n"
-        self.assertFinding(self.mutated({"skills/cryptyx/SKILL.md": skill}), "possible API secret key")
+        errors = self.mutated({"skills/cryptyx/SKILL.md": skill})
+        self.assertFinding(errors, "possible API secret key")
+        # Review #14: the finding names file, line and category; it never echoes the matched characters.
+        self.assertFalse([e for e in errors if "a1B2c3D4" in e or "sk-live" in e], errors)
+
+    def test_catches_cryptyx_key_without_echoing_it(self):
+        key = b"cx" + b"_" + b"Zq7Lm2Pw9Rt4Vx8Ny3Kb6Hd1"
+        skill = self.files["skills/cryptyx/SKILL.md"] + b"\nExample: " + key + b"\n"
+        errors = self.mutated({"skills/cryptyx/SKILL.md": skill})
+        self.assertFinding(errors, "possible CRYPTYX API key")
+        self.assertFalse([e for e in errors if "Zq7Lm2Pw" in e], errors)
 
     def test_catches_private_key(self) -> None:
         self.assertFinding(self.mutated({"skills/cryptyx/notes.md": b"-----BEGIN RSA PRIVATE KEY-----\n"}), "private key")
