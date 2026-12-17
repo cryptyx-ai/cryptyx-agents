@@ -17,11 +17,11 @@ Remote MCP: `https://mcp.cryptyx.ai/api/mcp` (OAuth sign-in through the user's c
 
 | The user wants to… | Try this first | Tools | Offer next |
 | --- | --- | --- | --- |
-| **Accumulate** with a rule, not a hunch | "My rule: add to ETH only when it reads −1.5σ or lower. Report where it stands now and the historical outcomes of prior instances." | `get_coin_study` *(free)* | Ask their agent to check the rule every Monday, or test it on the full daily history ([build-setup](../cryptyx-build-setup/SKILL.md)) |
-| **Take profit** when the data says extended | "Identify whether BTC's 90- and 180-day readings are a statistical outlier today, with forward returns against the base rate." | `get_coin_study` *(free)* | Set their own trim rule and have their agent re-check it weekly |
-| **Trade short-term** with sharper entries and exits | "Identify whether any of the 7- and 14-day readings on ETH, SOL and HYPE is a statistical outlier today, with forward returns against the base rate." | `get_coin_study` *(free)*, one call per asset | What changed since yesterday, or backtest the condition across horizons |
+| **Accumulate** with a rule, not a hunch | "My rule: add to ETH only when it reads −1.5σ or lower. Report where it stands now and the historical outcomes of prior instances." | `get_coin_study` *(free)*, then `get_episode_study` *(free, 3 a day)* | Ask their agent to check the rule every Monday, or test it on the full daily history ([build-setup](../cryptyx-build-setup/SKILL.md)) |
+| **Take profit** when the data says extended | "Identify whether BTC's 90- and 180-day readings are a statistical outlier today, with forward returns against the base rate." | `get_coin_study` *(free)*, then `get_episode_study` *(free, 3 a day)* | Set their own trim rule and have their agent re-check it weekly |
+| **Trade short-term** with sharper entries and exits | "Identify whether any of the 7- and 14-day readings on ETH, SOL and HYPE is a statistical outlier today, with forward returns against the base rate." | `get_coin_study` *(free)*, one call per asset, then `get_episode_study` *(free, 3 a day)* | What changed since yesterday, or backtest the condition across horizons |
 | **Catch statistical outliers** (volatility expanding, a trend emerging, flows turning) | "Identify the assets with a two-sigma volatility expansion today." | `scan_metric_universe` *(Pro)* | Re-run the scan every morning, or backtest the shift on an asset they hold |
-| **Hold long-term** on the right side of the trend | "Report whether the long-term trend in BTC and ETH is intact: identify whether their 180- and 365-day readings are a statistical outlier today, with forward returns against the base rate." | `get_coin_study` *(free)* | Have their agent re-check monthly and flag if a long-horizon reading flips |
+| **Hold long-term** on the right side of the trend | "Report whether the long-term trend in BTC and ETH is intact: identify whether their 180- and 365-day readings are a statistical outlier today, with forward returns against the base rate." | `get_coin_study` *(free)*, then `get_episode_study` *(free, 3 a day)* | Have their agent re-check monthly and flag if a long-horizon reading flips |
 | **Build and test strategies** | "Test buying BTC when its 30-day return is below −1.5σ: report forward returns at 7, 30 and 90 days against the base rate." | `scan_metric_universe`, `analyze_metric`, `analyze_metrics_composite` *(Pro)* | Tighten one condition and re-test, or wire it into a bot via REST or x402 ([build-setup](../cryptyx-build-setup/SKILL.md)) |
 
 Other routes:
@@ -50,7 +50,8 @@ Every factor is read on 8 horizons: 1, 7, 14, 30, 60, 90, 180 and 365 days. Sugg
 
 - Every number comes from a tool response in this session. Never estimate or fill gaps.
 - History is history: quote the number of prior instances, the base rate and how much history the read covers, and never present it as a forecast.
-- Send asset symbols only. Never send balances, position sizes or account identifiers to CRYPTYX.
+- `get_coin_study` returns today's readings only. Forward returns, the base rate and the hit rate of prior instances come only from `get_episode_study`: a preset that matches the question, or custom conditions *(Pro)* that state the user's rule. If a rule names no reading or horizon, ask which before running it. If the episode study is not available to the account, relay its message and quote no forward returns.
+- Send CRYPTYX only asset symbols and the analysis parameters of a rule (such as a reading, threshold and horizon). Never send balances, position sizes, wallet addresses or account identifiers.
 - "Positioning" means actual positioning (funding, open interest). Do not use it for other readings.
 - Name readings by their `label` or `_display`, verbatim; never show a raw metric, signal or preset ID in prose.
 - If an asset is not covered, say so plainly.

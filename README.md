@@ -17,7 +17,7 @@ It is a multi-factor, multi-horizon quant engine: hundreds of metrics across eig
 | **Hold long-term** on the right side of the trend | "Report whether the long-term trend in BTC and ETH is intact: identify whether their 180- and 365-day readings are a statistical outlier today, with forward returns against the base rate." |
 | **Build and test strategies** | "Test buying BTC when its 30-day return is below −1.5σ: report forward returns at 7, 30 and 90 days against the base rate." |
 
-σ: z-score on a trailing 365-day window, per asset.
+σ: z-score on a trailing 365-day window, per asset. Today's readings come from the asset study; forward returns, the base rate and the hit rate come from the episode study, which runs a rule on every prior instance.
 
 Every answer ends with one next step: a recheck you can ask your own agent to schedule, or one level deeper. You own the rules; CRYPTYX evaluates the conditions and reports the historical outcomes of prior instances, with sample sizes and base rates.
 
@@ -53,7 +53,7 @@ Remote MCP: `https://mcp.cryptyx.ai/api/mcp`. Sign in through your client's OAut
 
 - The only network endpoint is the CRYPTYX remote MCP server, `https://mcp.cryptyx.ai/api/mcp`, over HTTPS.
 - Credentials: OAuth sign-in handled by your client. The plugin contains no API keys, scripts, hooks or local executables.
-- Data sent: asset symbols and the read requested. Never balances, position sizes or account identifiers.
+- Data sent: asset symbols and the analysis parameters of a rule (such as a reading, threshold and horizon). Never balances, position sizes, wallet addresses or exchange account identifiers.
 
 ## Packages
 
@@ -71,7 +71,7 @@ Claude Code: `claude --plugin-dir "$PWD"` from the extracted Claude package, the
 
 ## Privacy
 
-CRYPTYX receives asset symbols only, never balances, position sizes or account identifiers. Requests for assets not yet covered are counted per symbol and day, with no personal data, to decide which assets to add next.
+CRYPTYX receives asset symbols and the analysis parameters of a rule (such as a reading, threshold and horizon), never balances, position sizes, wallet addresses or exchange account identifiers. Requests for assets not yet covered are counted per symbol and day, with no personal data, to decide which assets to add next.
 
 ## Legal notice
 
