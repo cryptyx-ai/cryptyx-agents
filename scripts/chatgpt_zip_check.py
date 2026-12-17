@@ -5,7 +5,8 @@ Usage: python3 scripts/chatgpt_zip_check.py dist/cryptyx-chatgpt-vX.Y.Z.zip
 
 Fails (exit 1, one line per finding) unless the ZIP:
   - has the Codex layout: .codex-plugin/plugin.json, .mcp.json, skills/<name>/SKILL.md, assets/;
-  - carries no secrets, credentials, env files, keys, hooks, app references, scripts or executables;
+  - carries no secrets, credentials, env files, keys, hooks, app references, scripts or executables
+    (a secret finding names the file, line and category only, never the matched characters, so CI logs stay clean);
   - has no `test_credentials`, `reviewer_instructions`, `clientSecret` or server `headers` anywhere;
   - declares exactly one remote MCP server, https://mcp.cryptyx.ai/api/mcp;
   - has a manifest within OpenAI's published submission limits (developers.openai.com/plugins/deploy/submission);
@@ -44,6 +45,8 @@ FORBIDDEN_PATH = re.compile(
 ALLOWED_EXT = {".json", ".md", ".png", ".txt", ""}
 
 SECRET_PATTERNS = (
+    # CRYPTYX API keys start with cx_ (same pattern as lib/founder-board/guards.ts in the cryptyx repo).
+    ("CRYPTYX API key", re.compile(r"\bcx_(?:live_|test_)?[A-Za-z0-9]{20,}")),
     ("private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("AWS access key", re.compile(r"\bA(?:KIA|SIA)[0-9A-Z]{16}\b")),
     ("API secret key", re.compile(r"\b(?:sk|rk|pk)[-_](?:live|test|proj|ant)?[-_]?[A-Za-z0-9]{16,}")),
@@ -101,6 +104,16 @@ TOOL_NAME_EXEMPT_RE = re.compile(r"\b(?:live prices|price history)\b")
 
 INTERFACE_LIMITS = {"displayName": 30, "shortDescription": 30, "longDescription": 4000, "developerName": 80}
 URL_FIELDS = ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL")
+
+
+def secret_findings(name: str, text: str) -> list[str]:
+    """Secret-pattern findings for one text file: file, line and category only. The matched characters are never
+    echoed, because these lines reach build and CI logs."""
+    findings = []
+    for label, pattern in SECRET_PATTERNS:
+        for m in pattern.finditer(text):
+            findings.append(f"{name}:{text.count(chr(10), 0, m.start()) + 1}: possible {label} (value withheld)")
+    return findings
 
 
 def png_size(data: bytes) -> tuple[int, int] | None:
@@ -169,10 +182,7 @@ def check(zip_path: str) -> list[str]:
         except UnicodeDecodeError:
             errors.append(f"{n}: not UTF-8 text")
             continue
-        for label, pattern in SECRET_PATTERNS:
-            m = pattern.search(text)
-            if m:
-                errors.append(f"{n}: possible {label}: {m.group(0)[:24]}...")
+        errors.extend(secret_findings(n, text))
 
     # JSON: parse, forbidden keys.
     parsed: dict[str, object] = {}

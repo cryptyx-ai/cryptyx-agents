@@ -10,7 +10,13 @@ Produces, under <out>/packages/:
   cryptyx-codex-vX.Y.Z         Codex marketplace wrapping the portable package
   cryptyx-chatgpt-vX.Y.Z       ChatGPT / Codex plugin directory package (Codex layout)
 and <out>/cryptyx-chatgpt-vX.Y.Z.zip, the file uploaded to the OpenAI plugin directory, checked by
-scripts/chatgpt_zip_check.py (no secrets, valid manifest and SKILL.md frontmatter). Plus a SHA256SUMS file. Standard library only.
+scripts/chatgpt_zip_check.py (no secrets, valid manifest and SKILL.md frontmatter). Plus a SHA256SUMS file. Every file of
+every distribution then passes the same secret scan; findings name the file, line and category, never the value.
+Standard library only.
+
+<out> must be a new or empty directory, or one an earlier build wrote (it holds the .cryptyx-dist marker), inside the
+repository (not the root, not a source directory) or under the system temp directory. The build is staged in a fresh
+sibling directory and swapped in only when every check passes, so it never deletes a directory it did not create.
 
 The repository root is also an installable plugin for hosts and catalogs that pin this repo at a commit, in three
 layouts kept byte-identical to their sources: Agent Plugins 1.0.0 (plugin.json + mcp.json + skills/; Cursor, Hermes
@@ -26,6 +32,7 @@ import json
 import re
 import shutil
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -99,6 +106,10 @@ ROOT_COPIES = (
 )
 LOGO = "assets/logo.svg"
 CATALOG_CARD = "assets/catalog-card.png"
+# Output guard (review #8): the build only ever replaces a directory holding this marker, which it writes itself.
+DIST_MARKER = ".cryptyx-dist"
+# What the build reads from or what git tracks: an output equal to or inside one would overwrite sources or recurse.
+SOURCE_PATHS = ("skills", "src", "scripts", "schemas", "assets", "tests", ".github", ".git", ".claude-plugin", ".cursor-plugin")
 
 # Cursor / Grok Build plugin manifest (.cursor-plugin/plugin.json). Mirrors the closed schema in cursor/plugins
 # schemas/plugin.schema.json ("additionalProperties": false; author allows name and email only) and the path rules of
@@ -334,12 +345,79 @@ def build_chatgpt(pkgs: Path, out: Path, version: str) -> Path:
     return zip_path
 
 
+def check_out_dir(out: Path) -> Path:
+    """Resolve <out> and refuse any target the build must not create in or replace. Returns the resolved path."""
+    out = out.resolve()  # follows symlinks: a link to a source directory is judged by where it points
+    if out == ROOT or out in ROOT.parents:
+        fail(f"refusing output {out}: it is the repository root or a directory that contains it")
+    for src in SOURCE_PATHS:
+        if out == ROOT / src or ROOT / src in out.parents:
+            fail(f"refusing output {out}: it is inside the source path {src}/")
+    if ROOT not in out.parents and Path(tempfile.gettempdir()).resolve() not in out.parents:
+        fail(f"refusing output {out}: outside the repository; use a path inside it (such as dist) or under the temp directory")
+    if out.exists() or out.is_symlink():
+        if not out.is_dir():
+            fail(f"refusing output {out}: it exists and is not a directory")
+        if any(out.iterdir()) and not is_marked(out):
+            fail(
+                f"refusing to replace {out}: an existing directory without the {DIST_MARKER} marker this build writes. "
+                "Move or delete it yourself, or choose another output path."
+            )
+    return out
+
+
+def is_marked(path: Path) -> bool:
+    marker = path / DIST_MARKER
+    return marker.is_file() and not marker.is_symlink()
+
+
+def scan_distributions(stage: Path) -> None:
+    """Secret and forbidden-file scan on every file of every distribution, not only the ChatGPT ZIP (review #14).
+    Findings carry the file, line and category only, never the matched characters."""
+    findings: list[str] = []
+    for f in sorted(p for p in stage.rglob("*") if p.is_file()):
+        rel = f.relative_to(stage).as_posix()
+        if chatgpt_zip_check.FORBIDDEN_PATH.search(rel):
+            findings.append(f"{rel}: file type or name that must not ship (secret, hook, script or executable)")
+        if f.suffix == ".zip":
+            with zipfile.ZipFile(f) as zf:
+                for n in sorted(x for x in zf.namelist() if not x.endswith(("/", ".png"))):
+                    findings += chatgpt_zip_check.secret_findings(f"{rel}!{n}", zf.read(n).decode("utf-8", "replace"))
+        elif f.suffix != ".png":
+            findings += chatgpt_zip_check.secret_findings(rel, f.read_bytes().decode("utf-8", "replace"))
+    if findings:
+        fail("secret scan of the distributions:\n  " + "\n  ".join(findings))
+
+
 def build(out: Path) -> None:
+    out = check_out_dir(out)
     version = validate_sources()
-    pkgs = out / "packages"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # Build in a fresh sibling directory; swap it in only when every check has passed.
+    stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.build-", dir=out.parent))
+    stage.chmod(0o755)
+    try:
+        zip_name = build_packages(stage, version)
+        scan_distributions(stage)
+        (stage / DIST_MARKER).write_text("Written by scripts/build-distributions.py; the build may replace this directory.\n")
+    except BaseException:
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
     if out.exists():
-        shutil.rmtree(out)
-    pkgs.mkdir(parents=True)
+        if is_marked(out):
+            shutil.rmtree(out)
+        else:
+            out.rmdir()  # only an empty directory gets here (check_out_dir); rmdir refuses anything else
+    stage.rename(out)
+    zip_path = out / zip_name
+    print(f"built v{version}: " + ", ".join(p.name for p in sorted((out / "packages").iterdir())))
+    print(f"ChatGPT upload: {zip_path} ({zip_path.stat().st_size} bytes), check passed; secret scan passed on every distribution")
+
+
+def build_packages(out: Path, version: str) -> str:
+    """Write every package, the ChatGPT ZIP and SHA256SUMS into <out> (a fresh staging directory). Returns the ZIP name."""
+    pkgs = out / "packages"
+    pkgs.mkdir()
 
     portable = pkgs / f"cryptyx-agent-plugin-v{version}"
     portable.mkdir()
@@ -378,8 +456,7 @@ def build(out: Path) -> None:
             lines.append(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(pkgs)}")
     lines.append(f"{hashlib.sha256(zip_path.read_bytes()).hexdigest()}  ../{zip_path.name}")
     (out / "SHA256SUMS").write_text("\n".join(lines) + "\n")
-    print(f"built v{version}: " + ", ".join(p.name for p in sorted(pkgs.iterdir())))
-    print(f"ChatGPT upload: {zip_path} ({zip_path.stat().st_size} bytes), check passed")
+    return zip_path.name
 
 
 if __name__ == "__main__":
