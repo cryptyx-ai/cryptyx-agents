@@ -62,4 +62,4 @@ Each threshold, reading or horizon tried is another draw. Try enough and one wil
 - Never call a result "proven", "reliable" or an "edge". It is a historical result on one asset.
 - The user built the idea: "your condition's forward returns were…", not "CRYPTYX found…".
 - History is history, not a forecast. No advice to buy, sell, add or trim.
-- Send asset symbols only, never balances or account identifiers.
+- Send CRYPTYX only asset symbols and the analysis parameters of a rule (such as a reading, threshold and horizon), never balances, position sizes, wallet addresses or account identifiers.
